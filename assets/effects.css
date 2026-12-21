@@ -1,0 +1,57 @@
+/* ARTISAN 효과 프리셋 — 브랜드 JSON의 effects 값이 <body data-fx-*> 로 들어와 아래 규칙을 켭니다.
+   새 효과를 추가하려면 여기에 규칙 하나를 더하고, 브랜드 JSON에서 이름만 적으면 됩니다. */
+
+/* ── 1. 로고 인트로 (첫 방문 시 한 번) ───────────────────────── */
+.intro{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;transition:opacity .9s ease .1s,visibility 0s 1s}
+.intro.done{opacity:0;visibility:hidden}
+[data-fx-logo=none] .intro{display:none}
+.intro svg{width:min(76vw,560px);height:auto;overflow:visible}
+.intro .art{width:min(52vw,260px);height:auto}
+[data-fx-logo=draw] .intro .art{animation:fx-blur 1.8s cubic-bezier(.2,.7,.2,1) both}
+.intro text{font-family:var(--font-head),"Noto Serif KR",serif;font-size:120px;font-weight:500;fill:var(--ink)}
+/* draw: 로고가 선으로 그려진 뒤 채워짐 (로고 SVG가 있으면 그 선을 따라 그려짐) */
+[data-fx-logo=draw] .intro text,[data-fx-logo=draw] .intro path{fill:transparent;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:1400;stroke-dashoffset:1400;animation:fx-draw 2.4s cubic-bezier(.6,0,.3,1) forwards,fx-fill .9s ease 2s forwards}
+[data-fx-logo=draw] .intro path{stroke-dasharray:1;stroke-dashoffset:1}
+@keyframes fx-draw{to{stroke-dashoffset:0}}
+@keyframes fx-fill{to{fill:var(--ink);stroke-width:0}}
+/* blur: 흐릿하게 떠올라 선명해짐 */
+[data-fx-logo=blur] .intro svg,[data-fx-logo=blur] .intro .art{animation:fx-blur 1.8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fx-blur{from{opacity:0;filter:blur(22px);transform:scale(1.06)}to{opacity:1;filter:none;transform:none}}
+/* ink: 붓으로 쓰듯 왼쪽부터 드러남 */
+[data-fx-logo=ink] .intro svg,[data-fx-logo=ink] .intro .art{clip-path:inset(0 100% 0 0);animation:fx-ink 2s cubic-bezier(.7,0,.25,1) .2s forwards}
+@keyframes fx-ink{to{clip-path:inset(0 0 0 0)}}
+
+/* ── 2. 사진 움직임 (사진을 영상처럼) ───────────────────────── */
+.pic{position:relative;overflow:hidden}
+[data-fx-motion=kenburns] .pic>img,[data-fx-motion=kenburns] .pic>.ph{animation:fx-kb 20s ease-out infinite alternate}
+@keyframes fx-kb{from{transform:scale(1.14)}to{transform:scale(1)}}
+[data-fx-motion=pan] .pic>img,[data-fx-motion=pan] .pic>.ph{animation:fx-pan 26s ease-in-out infinite alternate}
+@keyframes fx-pan{from{transform:scale(1.12) translateX(-3.5%)}to{transform:scale(1.12) translateX(3.5%)}}
+[data-fx-motion=breathe] .pic>img,[data-fx-motion=breathe] .pic>.ph{animation:fx-breathe 9s ease-in-out infinite alternate}
+@keyframes fx-breathe{from{transform:scale(1)}to{transform:scale(1.05)}}
+.pic>video{animation:none!important}
+
+/* ── 3. 사진 위 효과 (여러 개 겹쳐 쓸 수 있음) ───────────────── */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ph .tag{z-index:2}
+.fx-grain{inset:-10%;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:fx-grain .9s steps(3) infinite}
+@keyframes fx-grain{33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}100%{transform:translate(3%,3%)}}
+.fx-vignette{background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55))}
+.fx-duotone{background:var(--accent);mix-blend-mode:color;opacity:.38}
+.fx-sweep{background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.32) 50%,transparent 62%) no-repeat;background-size:260% 100%;animation:fx-sweep 7s ease-in-out infinite}
+@keyframes fx-sweep{0%{background-position:160% 0}55%,100%{background-position:-60% 0}}
+.fx-mist{inset:-20%;filter:blur(26px);background:radial-gradient(circle at 35% 80%,rgba(255,255,255,.42),transparent 22%),radial-gradient(circle at 60% 85%,rgba(255,255,255,.34),transparent 18%),radial-gradient(circle at 48% 95%,rgba(255,255,255,.3),transparent 20%);animation:fx-mist 9s ease-in-out infinite}
+@keyframes fx-mist{0%{transform:translateY(8%) scale(.95);opacity:0}35%{opacity:1}100%{transform:translateY(-22%) scale(1.15);opacity:0}}
+.fx-warm{background:radial-gradient(ellipse at 30% 0%,rgba(255,186,120,.45),transparent 60%);mix-blend-mode:soft-light}
+
+/* ── 4. 스크롤 등장 방식 ────────────────────────────────────── */
+[data-fx-reveal=wipe] .rv{opacity:1;transform:none;clip-path:inset(0 0 100% 0);transition:clip-path 1.3s cubic-bezier(.7,0,.2,1)}
+[data-fx-reveal=wipe] .rv.in{clip-path:inset(0 0 0 0)}
+[data-fx-reveal=blur-in] .rv{transform:none;filter:blur(14px);transition:opacity 1.2s ease,filter 1.2s ease}
+[data-fx-reveal=blur-in] .rv.in{filter:none}
+
+/* ── 5. 제목 등장 ───────────────────────────────────────────── */
+.ch{display:inline-block;opacity:0;transform:translateY(.45em);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i)*45ms + .2s)}
+.in .ch,.hero.in .ch{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){.intro{display:none}.fx-grain,.fx-sweep,.fx-mist{animation:none!important}.ch{opacity:1;transform:none}[data-fx-reveal] .rv{clip-path:none;filter:none}}
